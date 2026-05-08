@@ -4,22 +4,38 @@ import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { UsuarioDocument } from './usuarios.schema';
 import { CreateUsuarioDto, UpdateUsuarioDto, CambiarPasswordDto } from './usuarios.dto';
+import { PermisosService } from '../permisos/permisos.service';
 
 const SALT_ROUNDS = 10;
 
 @Injectable()
 export class UsuariosService {
-  constructor(@InjectModel('Usuario') private usuarioModel: Model<UsuarioDocument>) {}
+  constructor(
+    @InjectModel('Usuario') private usuarioModel: Model<UsuarioDocument>,
+    private permisosService: PermisosService,
+  ) {}
 
   async create(dto: CreateUsuarioDto) {
     const existe = await this.usuarioModel.findOne({ email: dto.email });
     if (existe) throw new ConflictException(`El email ${dto.email} ya está registrado`);
 
-    const { password, ...rest } = dto;
+    const { password, permisos, permiso_acceso, ...rest } = dto;
     const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
+    const permisoPorDefecto = permiso_acceso || (rest.rol === 'admin_cliente' ? 'editar' : 'ver');
 
-    const usuario = new this.usuarioModel({ ...rest, password_hash });
+    const usuario = new this.usuarioModel({ ...rest, permiso_acceso: permisoPorDefecto, password_hash });
     const saved = await usuario.save();
+
+    // Assign permissions if provided
+    if (permisos && permisos.length > 0) {
+      for (const permiso of permisos) {
+        await this.permisosService.asignar(
+          { usuario_id: saved._id.toString(), centro_costo_id: permiso.centro_costo_id, tipo: permiso.tipo as 'ver' | 'editar' },
+          saved._id.toString(),
+          rest.cliente_id.toString(),
+        );
+      }
+    }
 
     const { password_hash: _, ...result } = saved.toObject();
     return result;
@@ -57,17 +73,17 @@ export class UsuariosService {
     return usuario;
   }
 
-  async cambiarPassword(id: string, dto: CambiarPasswordDto) {
-    const usuario = await this.usuarioModel.findById(id).select('+password_hash');
-    if (!usuario) throw new NotFoundException(`Usuario ${id} no encontrado`);
+  // async cambiarPassword(id: string, dto: CambiarPasswordDto) {
+  //   const usuario = await this.usuarioModel.findById(id).select('+password_hash');
+  //   if (!usuario) throw new NotFoundException(`Usuario ${id} no encontrado`);
 
-    const valida = await bcrypt.compare(dto.password_actual, usuario.password_hash);
-    if (!valida) throw new BadRequestException('La contraseña actual es incorrecta');
+  //   const valida = await bcrypt.compare(dto.password_actual, usuario.password_hash);
+  //   if (!valida) throw new BadRequestException('La contraseña actual es incorrecta');
 
-    usuario.password_hash = await bcrypt.hash(dto.password_nueva, SALT_ROUNDS);
-    await usuario.save();
-    return { message: 'Contraseña actualizada correctamente' };
-  }
+  //   usuario.password_hash = await bcrypt.hash(dto.password_nueva, SALT_ROUNDS);
+  //   await usuario.save();
+  //   return { message: 'Contraseña actualizada correctamente' };
+  // }
 
   async remove(id: string) {
     const usuario = await this.usuarioModel

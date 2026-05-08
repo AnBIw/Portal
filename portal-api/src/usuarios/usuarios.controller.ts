@@ -32,11 +32,6 @@ export class UsuariosController {
     return this.usuariosService.update(id, dto);
   }
 
-  @Patch(':id/password')
-  cambiarPassword(@Param('id') id: string, @Body() dto: CambiarPasswordDto) {
-    return this.usuariosService.cambiarPassword(id, dto);
-  }
-
   @Delete(':id')
   @Roles('admin_cliente')
   remove(@Param('id') id: string) {

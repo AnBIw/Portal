@@ -58,6 +58,22 @@ __decorate([
     __metadata("design:type", String)
 ], CentroCosto.prototype, "descripcion", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ trim: true }),
+    __metadata("design:type", String)
+], CentroCosto.prototype, "ubicacion_direccion", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ trim: true }),
+    __metadata("design:type", String)
+], CentroCosto.prototype, "ubicacion_ciudad", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ trim: true }),
+    __metadata("design:type", String)
+], CentroCosto.prototype, "ubicacion_region", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ trim: true }),
+    __metadata("design:type", String)
+], CentroCosto.prototype, "ubicacion_pais", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ default: true }),
     __metadata("design:type", Boolean)
 ], CentroCosto.prototype, "activo", void 0);

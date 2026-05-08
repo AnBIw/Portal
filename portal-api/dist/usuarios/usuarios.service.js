@@ -50,19 +50,27 @@ const common_1 = require("@nestjs/common");
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
 const bcrypt = __importStar(require("bcrypt"));
+const permisos_service_1 = require("../permisos/permisos.service");
 const SALT_ROUNDS = 10;
 let UsuariosService = class UsuariosService {
-    constructor(usuarioModel) {
+    constructor(usuarioModel, permisosService) {
         this.usuarioModel = usuarioModel;
+        this.permisosService = permisosService;
     }
     async create(dto) {
         const existe = await this.usuarioModel.findOne({ email: dto.email });
         if (existe)
             throw new common_1.ConflictException(`El email ${dto.email} ya está registrado`);
-        const { password, ...rest } = dto;
+        const { password, permisos, permiso_acceso, ...rest } = dto;
         const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
-        const usuario = new this.usuarioModel({ ...rest, password_hash });
+        const permisoPorDefecto = permiso_acceso || (rest.rol === 'admin_cliente' ? 'editar' : 'ver');
+        const usuario = new this.usuarioModel({ ...rest, permiso_acceso: permisoPorDefecto, password_hash });
         const saved = await usuario.save();
+        if (permisos && permisos.length > 0) {
+            for (const permiso of permisos) {
+                await this.permisosService.asignar({ usuario_id: saved._id.toString(), centro_costo_id: permiso.centro_costo_id, tipo: permiso.tipo }, saved._id.toString(), rest.cliente_id.toString());
+            }
+        }
         const { password_hash: _, ...result } = saved.toObject();
         return result;
     }
@@ -96,17 +104,6 @@ let UsuariosService = class UsuariosService {
             throw new common_1.NotFoundException(`Usuario ${id} no encontrado`);
         return usuario;
     }
-    async cambiarPassword(id, dto) {
-        const usuario = await this.usuarioModel.findById(id).select('+password_hash');
-        if (!usuario)
-            throw new common_1.NotFoundException(`Usuario ${id} no encontrado`);
-        const valida = await bcrypt.compare(dto.password_actual, usuario.password_hash);
-        if (!valida)
-            throw new common_1.BadRequestException('La contraseña actual es incorrecta');
-        usuario.password_hash = await bcrypt.hash(dto.password_nueva, SALT_ROUNDS);
-        await usuario.save();
-        return { message: 'Contraseña actualizada correctamente' };
-    }
     async remove(id) {
         const usuario = await this.usuarioModel
             .findByIdAndUpdate(id, { activo: false }, { new: true })
@@ -120,6 +117,7 @@ exports.UsuariosService = UsuariosService;
 exports.UsuariosService = UsuariosService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, mongoose_1.InjectModel)('Usuario')),
-    __metadata("design:paramtypes", [mongoose_2.Model])
+    __metadata("design:paramtypes", [mongoose_2.Model,
+        permisos_service_1.PermisosService])
 ], UsuariosService);
 //# sourceMappingURL=usuarios.service.js.map

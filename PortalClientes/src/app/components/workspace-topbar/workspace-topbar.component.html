@@ -1,0 +1,18 @@
+<header class="workspace-topbar">
+  <div>
+    <p class="eyebrow">Workspace</p>
+    <h2>{{ title }}</h2>
+    <p class="workspace-note">Acción activa: {{ action }}</p>
+  </div>
+
+  <div class="workspace-actions">
+    <button
+      *ngFor="let item of actions"
+      class="ghost"
+      [class.active]="action === item.id"
+      (click)="actionChange.emit(item.id)"
+    >
+      {{ item.label }}
+    </button>
+  </div>
+</header>

@@ -18,6 +18,10 @@ export class CentroCosto {
   @Prop({ required: true, trim: true }) codigo: string;
   @Prop({ required: true, trim: true }) nombre: string;
   @Prop({ trim: true }) descripcion?: string;
+  @Prop({ trim: true }) ubicacion_direccion?: string;
+  @Prop({ trim: true }) ubicacion_ciudad?: string;
+  @Prop({ trim: true }) ubicacion_region?: string;
+  @Prop({ trim: true }) ubicacion_pais?: string;
   @Prop({ default: true }) activo: boolean;
   @Prop({ type: [Documento], default: [] }) documentos: Documento[];
 }

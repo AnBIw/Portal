@@ -8,7 +8,7 @@ class Documento {
   @Prop({ required: true }) url: string;
   @Prop({ required: true }) tipo_mime: string;
   @Prop() tamano_bytes?: number;
-  @Prop({ type: Types.ObjectId, ref: 'Usuario', required: true }) subido_por: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Usuario', required: false }) subido_por?: Types.ObjectId;
   @Prop({ default: Date.now }) subido_en: Date;
 }
 
@@ -23,7 +23,7 @@ export class Proyecto {
   @Prop() fecha_inicio?: Date;
   @Prop() fecha_fin?: Date;
   @Prop({ type: [Documento], default: [] }) documentos: Documento[];
-  @Prop({ type: Types.ObjectId, ref: 'Usuario', required: true }) creado_por: Types.ObjectId;
+  @Prop({ type: Types.ObjectId, ref: 'Usuario', required: false }) creado_por?: Types.ObjectId;
 }
 
 export const ProyectoSchema = SchemaFactory.createForClass(Proyecto);

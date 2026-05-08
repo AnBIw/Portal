@@ -31,7 +31,7 @@ __decorate([
     __metadata("design:type", Number)
 ], Documento.prototype, "tamano_bytes", void 0);
 __decorate([
-    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'Usuario', required: true }),
+    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'Usuario', required: false }),
     __metadata("design:type", mongoose_2.Types.ObjectId)
 ], Documento.prototype, "subido_por", void 0);
 __decorate([
@@ -78,7 +78,7 @@ __decorate([
     __metadata("design:type", Array)
 ], Proyecto.prototype, "documentos", void 0);
 __decorate([
-    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'Usuario', required: true }),
+    (0, mongoose_1.Prop)({ type: mongoose_2.Types.ObjectId, ref: 'Usuario', required: false }),
     __metadata("design:type", mongoose_2.Types.ObjectId)
 ], Proyecto.prototype, "creado_por", void 0);
 exports.Proyecto = Proyecto = __decorate([

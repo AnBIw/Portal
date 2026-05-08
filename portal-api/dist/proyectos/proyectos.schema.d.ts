@@ -5,7 +5,7 @@ declare class Documento {
     url: string;
     tipo_mime: string;
     tamano_bytes?: number;
-    subido_por: Types.ObjectId;
+    subido_por?: Types.ObjectId;
     subido_en: Date;
 }
 export declare class Proyecto {
@@ -18,7 +18,7 @@ export declare class Proyecto {
     fecha_inicio?: Date;
     fecha_fin?: Date;
     documentos: Documento[];
-    creado_por: Types.ObjectId;
+    creado_por?: Types.ObjectId;
 }
 export declare const ProyectoSchema: import("mongoose").Schema<Proyecto, import("mongoose").Model<Proyecto, any, any, any, Document<unknown, any, Proyecto, any, {}> & Proyecto & {
     _id: Types.ObjectId;

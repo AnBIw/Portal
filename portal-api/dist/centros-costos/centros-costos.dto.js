@@ -34,6 +34,26 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateCentroCostoDto.prototype, "descripcion", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCentroCostoDto.prototype, "ubicacion_direccion", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCentroCostoDto.prototype, "ubicacion_ciudad", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCentroCostoDto.prototype, "ubicacion_region", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateCentroCostoDto.prototype, "ubicacion_pais", void 0);
 class UpdateCentroCostoDto extends (0, mapped_types_1.PartialType)(CreateCentroCostoDto) {
 }
 exports.UpdateCentroCostoDto = UpdateCentroCostoDto;

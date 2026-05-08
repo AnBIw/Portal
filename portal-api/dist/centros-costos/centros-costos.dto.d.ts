@@ -3,6 +3,10 @@ export declare class CreateCentroCostoDto {
     codigo: string;
     nombre: string;
     descripcion?: string;
+    ubicacion_direccion?: string;
+    ubicacion_ciudad?: string;
+    ubicacion_region?: string;
+    ubicacion_pais?: string;
 }
 declare const UpdateCentroCostoDto_base: import("@nestjs/mapped-types").MappedType<Partial<CreateCentroCostoDto>>;
 export declare class UpdateCentroCostoDto extends UpdateCentroCostoDto_base {

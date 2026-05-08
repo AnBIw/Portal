@@ -48,7 +48,7 @@ export declare class ProyectosService {
         url: string;
         tipo_mime: string;
         tamano_bytes?: number;
-        subido_por: Types.ObjectId;
+        subido_por?: Types.ObjectId;
         subido_en: Date;
     }>>;
     eliminarDocumento(proyectoId: string, docId: string): Promise<{

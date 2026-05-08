@@ -16,253 +16,457 @@
   </header>
 
   <section class="layout">
-    <!-- Login panel removed for DB testing -->
-    <aside class="panel login-panel">
-      <h2>Modo prueba</h2>
-      <div class="tip">
-        <h3>Base API</h3>
-        <code>{{ apiBase }}</code>
+    <aside class="panel sidebar">
+      <div class="sidebar-section">
+        <h3>Navegación</h3>
+        <nav class="sidebar-nav">
+          <button [class.active]="activeTab === 'clientes'" (click)="setTab('clientes')">Empresa</button>
+          <button [class.active]="activeTab === 'centros'" (click)="setTab('centros')">Centros de costos</button>
+          <button [class.active]="activeTab === 'proyectos'" (click)="setTab('proyectos')">Proyectos</button>
+          <button [class.active]="activeTab === 'usuarios'" (click)="setTab('usuarios')">Usuarios</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-summary">
+        <div class="summary-head">
+          <h3>Resumen general</h3>
+          <button class="ghost" [class.active]="activeTab === 'resumen'" (click)="setTab('resumen')">Abrir</button>
+        </div>
+        <div class="summary-quick-list">
+          <span>Empresas: {{ clientes.length }}</span>
+          <span>Centros: {{ centros.length }}</span>
+          <span>Proyectos: {{ proyectos.length }}</span>
+          <span>Usuarios: {{ usuarios.length }}</span>
+        </div>
       </div>
     </aside>
 
     <section class="panel workspace">
-      <nav class="tabs">
-        <button [class.active]="activeTab === 'clientes'" (click)="setTab('clientes')">Cliente</button>
-        <button [class.active]="activeTab === 'centros'" (click)="setTab('centros')">Centro de costos</button>
-        <button [class.active]="activeTab === 'proyectos'" (click)="setTab('proyectos')">Proyectos</button>
-        <button [class.active]="activeTab === 'usuarios'" (click)="setTab('usuarios')">Usuarios</button>
-      </nav>
 
-      <section class="tab" *ngIf="activeTab === 'clientes'">
-        <div class="tab-head">
-          <h2>Clientes</h2>
-          <div class="actions">
-            <button class="ghost" (click)="cargarClientes()">Listar</button>
-            <button class="primary" (click)="crearCliente()">Crear</button>
-          </div>
-        </div>
-        <div class="status" *ngIf="status.clientes" [class.error]="status.clientes.type === 'error'">
-          {{ status.clientes.text }}
-        </div>
-        <div class="grid two">
-          <label>
-            Nombre empresa
-            <input [(ngModel)]="clienteForm.razon_social" />
-          </label>
-          <label>
-            RUT
-            <input [(ngModel)]="clienteForm.rut" />
-          </label>
-          <label>
-            Email contacto
-            <input type="email" [(ngModel)]="clienteForm.email_contacto" />
-          </label>
-          <label>
-            Telefono
-            <input [(ngModel)]="clienteForm.telefono" />
-          </label>
-          <label>
-            Calle
-            <input [(ngModel)]="clienteForm.direccion.calle" />
-          </label>
-          <label>
-            Ciudad
-            <input [(ngModel)]="clienteForm.direccion.ciudad" />
-          </label>
-          <label>
-            Region
-            <input [(ngModel)]="clienteForm.direccion.region" />
-          </label>
-          <label>
-            Pais
-            <input [(ngModel)]="clienteForm.direccion.pais" />
-          </label>
-        </div>
-        <div class="list" *ngIf="clientes.length">
-          <h3>Resultados</h3>
-          <div class="card" *ngFor="let c of clientes">
-            <strong>{{ c.razon_social }}</strong>
-            <p>{{ c.rut }} · {{ c.email_contacto }}</p>
-            <small>ID: {{ c._id }}</small>
-          </div>
-        </div>
-      </section>
+      <app-workspace-topbar
+        *ngIf="!showSummaryWorkspace"
+        [title]="activeTabLabel"
+        [action]="workspaceAction"
+        (actionChange)="setWorkspaceAction($event)"
+      ></app-workspace-topbar>
 
-      <section class="tab" *ngIf="activeTab === 'centros'">
-        <div class="tab-head">
-          <h2>Centros de costos</h2>
-          <div class="actions">
-            <button class="ghost" (click)="cargarCentros()">Listar</button>
-            <button class="primary" (click)="crearCentro()">Crear</button>
-          </div>
-        </div>
-        <div class="status" *ngIf="status.centros" [class.error]="status.centros.type === 'error'">
-          {{ status.centros.text }}
-        </div>
-        <div class="grid two">
-          <label>
-            Cliente
-            <select [(ngModel)]="centroForm.cliente_id">
-              <option value="">Selecciona un cliente</option>
-              <option *ngFor="let cliente of clientes" [value]="cliente._id">
-                {{ clienteOptionLabel(cliente) }}
-              </option>
-            </select>
-          </label>
-          <label>
-            Codigo
-            <input [(ngModel)]="centroForm.codigo" />
-          </label>
-          <label>
-            Nombre
-            <input [(ngModel)]="centroForm.nombre" />
-          </label>
-          <label>
-            Descripcion
-            <input [(ngModel)]="centroForm.descripcion" />
-          </label>
-        </div>
-        <div class="list" *ngIf="centros.length">
-          <h3>Resultados</h3>
-          <div class="card" *ngFor="let c of centros">
-            <strong>{{ c.codigo }} · {{ c.nombre }}</strong>
-            <p>{{ c.descripcion }}</p>
-            <small>ID: {{ c._id }}</small>
-          </div>
-        </div>
-      </section>
-
-      <section class="tab" *ngIf="activeTab === 'proyectos'">
-        <div class="tab-head">
-          <h2>Proyectos</h2>
-          <div class="actions">
-            <button class="ghost" (click)="buscarProyecto()">Buscar por ID</button>
-            <button class="primary" (click)="crearProyecto()">Crear</button>
-          </div>
-        </div>
-        <div class="status" *ngIf="status.proyectos" [class.error]="status.proyectos.type === 'error'">
-          {{ status.proyectos.text }}
-        </div>
-        <div class="grid two">
-          <label>
-            Cliente
-            <select [(ngModel)]="proyectoForm.cliente_id">
-              <option value="">Selecciona un cliente</option>
-              <option *ngFor="let cliente of clientes" [value]="cliente._id">
-                {{ clienteOptionLabel(cliente) }}
-              </option>
-            </select>
-          </label>
-          <label>
-            Centro de costos
-            <select [(ngModel)]="proyectoForm.centro_costo_id">
-              <option value="">Selecciona un centro de costos</option>
-              <option *ngFor="let centro of centros" [value]="centro._id">
-                {{ centroOptionLabel(centro) }}
-              </option>
-            </select>
-          </label>
-          <label>
-            Codigo
-            <input [(ngModel)]="proyectoForm.codigo" />
-          </label>
-          <label>
-            Nombre
-            <input [(ngModel)]="proyectoForm.nombre" />
-          </label>
-          <label>
-            Estado
-            <select [(ngModel)]="proyectoForm.estado">
-              <option value="borrador">borrador</option>
-              <option value="activo">activo</option>
-              <option value="cerrado">cerrado</option>
-            </select>
-          </label>
-          <label>
-            Fecha inicio
-            <input type="date" [(ngModel)]="proyectoForm.fecha_inicio" />
-          </label>
-          <label>
-            Fecha fin
-            <input type="date" [(ngModel)]="proyectoForm.fecha_fin" />
-          </label>
-          <label class="span-2">
-            Descripcion
-            <input [(ngModel)]="proyectoForm.descripcion" />
-          </label>
-          <label class="span-2">
-            Buscar ID
-            <input [(ngModel)]="proyectoLookupId" placeholder="ID de proyecto" />
-          </label>
-        </div>
-        <div class="list" *ngIf="proyectoEncontrado">
-          <h3>Resultado</h3>
-          <div class="card">
-            <strong>{{ proyectoEncontrado?.codigo }} · {{ proyectoEncontrado?.nombre }}</strong>
-            <p>{{ proyectoEncontrado?.descripcion }}</p>
-            <small>ID: {{ proyectoEncontrado?._id }}</small>
-          </div>
-        </div>
-      </section>
-
-      <section class="tab" *ngIf="activeTab === 'usuarios'">
-        <div class="tab-head">
-          <h2>Usuarios</h2>
-          <div class="actions">
-            <button class="ghost" (click)="cargarUsuarios()">Listar</button>
-            <button class="primary" (click)="crearUsuario()">Crear</button>
-          </div>
-        </div>
-        <div class="status" *ngIf="status.usuarios" [class.error]="status.usuarios.type === 'error'">
-          {{ status.usuarios.text }}
-        </div>
-        <div class="grid two">
-          <label>
-            Cliente
-            <select [(ngModel)]="usuarioForm.cliente_id">
-              <option value="">Selecciona un cliente</option>
-              <option *ngFor="let cliente of clientes" [value]="cliente._id">
-                {{ clienteOptionLabel(cliente) }}
-              </option>
-            </select>
-          </label>
-          <label>
-            Nombre
-            <input [(ngModel)]="usuarioForm.nombre" />
-          </label>
-          <label>
-            Email
-            <input type="email" [(ngModel)]="usuarioForm.email" />
-          </label>
-          <label>
-            Password
-            <input type="password" [(ngModel)]="usuarioForm.password" />
-          </label>
-          <label>
-            Rol
-            <select [(ngModel)]="usuarioForm.rol">
-              <option value="usuario">usuario</option>
-              <option value="admin_cliente">admin_cliente</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="split">
-          <div>
-            <h3>Asignar permiso</h3>
+      <ng-container *ngIf="!showSummaryWorkspace; else resumenWorkspace">
+        <section class="tab" *ngIf="activeTab === 'clientes'">
+          <ng-container *ngIf="workspaceAction === 'crear'">
+            <div class="tab-head">
+              <h2>Clientes</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarClientes()">Listar</button>
+                <button class="primary" (click)="crearCliente()">Crear</button>
+              </div>
+            </div>
+            <div class="status" *ngIf="status.clientes" [class.error]="status.clientes.type === 'error'">
+              {{ status.clientes.text }}
+            </div>
             <div class="grid two">
               <label>
-                Usuario
-                <select [(ngModel)]="permisoForm.usuario_id">
-                  <option value="">Selecciona un usuario</option>
-                  <option *ngFor="let usuario of usuarios" [value]="usuario._id">
-                    {{ usuarioOptionLabel(usuario) }}
+                Nombre empresa
+                <input [(ngModel)]="clienteForm.razon_social" />
+              </label>
+              <label>
+                RUT
+                <input [(ngModel)]="clienteForm.rut" />
+              </label>
+              <label>
+                Email contacto
+                <input type="email" [(ngModel)]="clienteForm.email_contacto" />
+              </label>
+              <label>
+                Telefono
+                <input [(ngModel)]="clienteForm.telefono" />
+              </label>
+              <label>
+                Calle
+                <input [(ngModel)]="clienteForm.direccion.calle" />
+              </label>
+              <label>
+                Ciudad
+                <input [(ngModel)]="clienteForm.direccion.ciudad" />
+              </label>
+              <label>
+                Region
+                <input [(ngModel)]="clienteForm.direccion.region" />
+              </label>
+              <label>
+                Pais
+                <input [(ngModel)]="clienteForm.direccion.pais" />
+              </label>
+            </div>
+            <app-document-upload
+              [tipo]="'empresa'"
+              [clientes]="clientes"
+              [selectedEmpresa]="empresaUploadSeleccionada"
+              [documentos]="documentosEmpresa"
+              [uploadStatus]="uploadStatus.empresa"
+              (empresaChange)="empresaUploadSeleccionada = $event"
+              (archivoSeleccionado)="onArchivoSeleccionado($event, 'empresa')"
+              (descargar)="descargarDocumento($event)"
+              (eliminar)="eliminarDocumento($event, 'empresa')"
+            ></app-document-upload>
+            <app-item-list *ngIf="clientes.length">
+              <h3>Resultados</h3>
+              <div class="card" *ngFor="let c of clientes">
+                <strong>{{ c.razon_social }}</strong>
+                <p>{{ c.rut }} · {{ c.email_contacto }}</p>
+                <small>ID: {{ c._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'editar'">
+            <div class="tab-head">
+              <h2>Editar empresa</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarClientes()">Refrescar</button>
+                <button class="primary" (click)="buscarCliente()">Buscar</button>
+                <button class="primary" (click)="actualizarCliente()" [disabled]="!clienteEditId">Actualizar</button>
+              </div>
+            </div>
+            <div class="grid two edit-grid">
+              <label>
+                Selecciona empresa
+                <select [(ngModel)]="clienteLookupId" (ngModelChange)="onClienteEditSelectionChange($event)">
+                  <option value="">Selecciona una empresa</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">{{ clienteOptionLabel(cliente) }}</option>
+                </select>
+              </label>
+              <label>
+                Buscar empresa por ID
+                <input [(ngModel)]="clienteLookupId" placeholder="ID de empresa" />
+              </label>
+              <label>
+                Nombre empresa
+                <input [(ngModel)]="clienteForm.razon_social" />
+              </label>
+              <label>
+                RUT
+                <input [(ngModel)]="clienteForm.rut" />
+              </label>
+              <label>
+                Email contacto
+                <input type="email" [(ngModel)]="clienteForm.email_contacto" />
+              </label>
+              <label>
+                Telefono
+                <input [(ngModel)]="clienteForm.telefono" />
+              </label>
+              <label>
+                Calle
+                <input [(ngModel)]="clienteForm.direccion.calle" />
+              </label>
+              <label>
+                Ciudad
+                <input [(ngModel)]="clienteForm.direccion.ciudad" />
+              </label>
+              <label>
+                Region
+                <input [(ngModel)]="clienteForm.direccion.region" />
+              </label>
+              <label>
+                Pais
+                <input [(ngModel)]="clienteForm.direccion.pais" />
+              </label>
+            </div>
+            <div class="status" *ngIf="status.clientes" [class.error]="status.clientes.type === 'error'">
+              {{ status.clientes.text }}
+            </div>
+            <app-item-list *ngIf="clienteEncontrado">
+              <h3>Registro cargado</h3>
+              <div class="card">
+                <strong>{{ clienteEncontrado?.razon_social }}</strong>
+                <p>{{ clienteEncontrado?.rut }} · {{ clienteEncontrado?.email_contacto }}</p>
+                <small>ID: {{ clienteEncontrado?._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'eliminar'">
+            <div class="tab-head">
+              <h2>Eliminar empresa</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarClientes()">Refrescar</button>
+                <button class="primary" (click)="eliminarClienteSeleccionado()" [disabled]="!clienteEliminarId">Eliminar</button>
+              </div>
+            </div>
+            <div class="grid two">
+              <label class="span-2">
+                Selecciona la empresa a eliminar
+                <select [(ngModel)]="clienteEliminarId">
+                  <option value="">Selecciona una empresa</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">{{ clienteOptionLabel(cliente) }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="status" *ngIf="status.clientes" [class.error]="status.clientes.type === 'error'">
+              {{ status.clientes.text }}
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'buscar'">
+            <div class="tab-head">
+              <h2>Buscar empresa</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarClientes()">Listar</button>
+                <button class="primary" (click)="buscarCliente()">Buscar</button>
+              </div>
+            </div>
+            <div class="grid two">
+              <label class="span-2">
+                Buscar empresa por ID
+                <input [(ngModel)]="clienteLookupId" placeholder="ID de empresa" />
+              </label>
+            </div>
+            <app-item-list *ngIf="clientes.length">
+              <h3>Resultados</h3>
+              <div class="card" *ngFor="let c of clientes">
+                <strong>{{ c.razon_social }}</strong>
+                <p>{{ c.rut }} · {{ c.email_contacto }}</p>
+                <small>ID: {{ c._id }}</small>
+              </div>
+            </app-item-list>
+            <app-item-list *ngIf="clienteEncontrado">
+              <h3>Resultado</h3>
+              <div class="card">
+                <strong>{{ clienteEncontrado?.razon_social }}</strong>
+                <p>{{ clienteEncontrado?.rut }} · {{ clienteEncontrado?.email_contacto }}</p>
+                <small>ID: {{ clienteEncontrado?._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+        </section>
+
+        <section class="tab" *ngIf="activeTab === 'centros'">
+          <ng-container *ngIf="workspaceAction === 'crear'">
+            <div class="tab-head">
+              <h2>Centros de costos</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarCentros()">Listar</button>
+                <button class="primary" (click)="crearCentro()">Crear</button>
+              </div>
+            </div>
+            <div class="status" *ngIf="status.centros" [class.error]="status.centros.type === 'error'">
+              {{ status.centros.text }}
+            </div>
+            <div class="grid two">
+              <label>
+                Cliente
+                <select [(ngModel)]="centroForm.cliente_id">
+                  <option value="">Selecciona un cliente</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">
+                    {{ clienteOptionLabel(cliente) }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                Codigo
+                <input [(ngModel)]="centroForm.codigo" />
+              </label>
+              <label>
+                Nombre
+                <input [(ngModel)]="centroForm.nombre" />
+              </label>
+              <label>
+                Descripcion
+                <input [(ngModel)]="centroForm.descripcion" />
+              </label>
+              <label>
+                Dirección
+                <input [(ngModel)]="centroForm.ubicacion_direccion" />
+              </label>
+              <label>
+                Ciudad
+                <input [(ngModel)]="centroForm.ubicacion_ciudad" />
+              </label>
+              <label>
+                Región
+                <input [(ngModel)]="centroForm.ubicacion_region" />
+              </label>
+              <label>
+                País
+                <input [(ngModel)]="centroForm.ubicacion_pais" />
+              </label>
+            </div>
+            <app-document-upload
+              [tipo]="'centro'"
+              [clientes]="clientes"
+              [centros]="centros"
+              [selectedEmpresa]="centroEmpresaUploadSeleccionada"
+              [selectedCentro]="centroUploadSeleccionado"
+              [documentos]="documentosCentro"
+              [uploadStatus]="uploadStatus.centro"
+              (empresaChange)="centroEmpresaUploadSeleccionada = $event"
+              (centroChange)="centroUploadSeleccionado = $event"
+              (archivoSeleccionado)="onArchivoSeleccionado($event, 'centro')"
+              (descargar)="descargarDocumento($event)"
+              (eliminar)="eliminarDocumento($event, 'centro')"
+            ></app-document-upload>
+            <app-item-list *ngIf="centros.length">
+              <h3>Resultados</h3>
+              <div class="card" *ngFor="let c of centros">
+                <strong>{{ c.codigo }} · {{ c.nombre }}</strong>
+                <p>{{ c.descripcion }}</p>
+                <small>ID: {{ c._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'editar'">
+            <div class="tab-head">
+              <h2>Editar centro de costos</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarCentros()">Refrescar</button>
+                <button class="primary" (click)="buscarCentro()">Buscar</button>
+                <button class="primary" (click)="actualizarCentro()" [disabled]="!centroEditId">Actualizar</button>
+              </div>
+            </div>
+            <div class="grid two edit-grid">
+              <label>
+                Selecciona centro
+                <select [(ngModel)]="centroLookupId" (ngModelChange)="onCentroEditSelectionChange($event)">
+                  <option value="">Selecciona un centro</option>
+                  <option *ngFor="let centro of centros" [value]="centro._id">{{ centroOptionLabel(centro) }}</option>
+                </select>
+              </label>
+              <label>
+                Buscar centro por ID
+                <input [(ngModel)]="centroLookupId" placeholder="ID de centro" />
+              </label>
+              <label>
+                Cliente
+                <select [(ngModel)]="centroForm.cliente_id">
+                  <option value="">Selecciona un cliente</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">
+                    {{ clienteOptionLabel(cliente) }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                Codigo
+                <input [(ngModel)]="centroForm.codigo" />
+              </label>
+              <label>
+                Nombre
+                <input [(ngModel)]="centroForm.nombre" />
+              </label>
+              <label>
+                Descripcion
+                <input [(ngModel)]="centroForm.descripcion" />
+              </label>
+              <label>
+                Dirección
+                <input [(ngModel)]="centroForm.ubicacion_direccion" />
+              </label>
+              <label>
+                Ciudad
+                <input [(ngModel)]="centroForm.ubicacion_ciudad" />
+              </label>
+              <label>
+                Región
+                <input [(ngModel)]="centroForm.ubicacion_region" />
+              </label>
+              <label>
+                País
+                <input [(ngModel)]="centroForm.ubicacion_pais" />
+              </label>
+            </div>
+            <div class="status" *ngIf="status.centros" [class.error]="status.centros.type === 'error'">
+              {{ status.centros.text }}
+            </div>
+            <app-item-list *ngIf="centroEncontrado">
+              <h3>Registro cargado</h3>
+              <div class="card">
+                <strong>{{ centroEncontrado?.codigo }} · {{ centroEncontrado?.nombre }}</strong>
+                <p>{{ centroEncontrado?.descripcion }}</p>
+                <small>ID: {{ centroEncontrado?._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'eliminar'">
+            <div class="tab-head">
+              <h2>Eliminar centro de costos</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarCentros()">Refrescar</button>
+                <button class="primary" (click)="eliminarCentroSeleccionado()" [disabled]="!centroEliminarId">Eliminar</button>
+              </div>
+            </div>
+            <div class="grid two">
+              <label class="span-2">
+                Selecciona el centro a eliminar
+                <select [(ngModel)]="centroEliminarId">
+                  <option value="">Selecciona un centro</option>
+                  <option *ngFor="let centro of centros" [value]="centro._id">{{ centroOptionLabel(centro) }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="status" *ngIf="status.centros" [class.error]="status.centros.type === 'error'">
+              {{ status.centros.text }}
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'buscar'">
+            <div class="tab-head">
+              <h2>Buscar centro de costos</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarCentros()">Listar</button>
+                <button class="primary" (click)="buscarCentro()">Buscar</button>
+              </div>
+            </div>
+            <div class="grid two">
+              <label class="span-2">
+                Buscar centro por ID
+                <input [(ngModel)]="centroLookupId" placeholder="ID de centro" />
+              </label>
+            </div>
+            <app-item-list *ngIf="centros.length">
+              <h3>Resultados</h3>
+              <div class="card" *ngFor="let c of centros">
+                <strong>{{ c.codigo }} · {{ c.nombre }}</strong>
+                <p>{{ c.descripcion }}</p>
+                <small>ID: {{ c._id }}</small>
+              </div>
+            </app-item-list>
+            <app-item-list *ngIf="centroEncontrado">
+              <h3>Resultado</h3>
+              <div class="card">
+                <strong>{{ centroEncontrado?.codigo }} · {{ centroEncontrado?.nombre }}</strong>
+                <p>{{ centroEncontrado?.descripcion }}</p>
+                <small>ID: {{ centroEncontrado?._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+        </section>
+
+        <section class="tab" *ngIf="activeTab === 'proyectos'">
+          <ng-container *ngIf="workspaceAction === 'crear'">
+            <div class="tab-head">
+              <h2>Proyectos</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarProyectos()">Listar</button>
+                <button class="primary" (click)="crearProyecto()">Crear</button>
+              </div>
+            </div>
+            <div class="status" *ngIf="status.proyectos" [class.error]="status.proyectos.type === 'error'">
+              {{ status.proyectos.text }}
+            </div>
+            <div class="grid two">
+              <label>
+                Cliente
+                <select [(ngModel)]="proyectoForm.cliente_id">
+                  <option value="">Selecciona un cliente</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">
+                    {{ clienteOptionLabel(cliente) }}
                   </option>
                 </select>
               </label>
               <label>
                 Centro de costos
-                <select [(ngModel)]="permisoForm.centro_costo_id">
+                <select [(ngModel)]="proyectoForm.centro_costo_id">
                   <option value="">Selecciona un centro de costos</option>
                   <option *ngFor="let centro of centros" [value]="centro._id">
                     {{ centroOptionLabel(centro) }}
@@ -270,92 +474,514 @@
                 </select>
               </label>
               <label>
-                Tipo
-                <select [(ngModel)]="permisoForm.tipo">
+                Codigo
+                <input [(ngModel)]="proyectoForm.codigo" />
+              </label>
+              <label>
+                Nombre
+                <input [(ngModel)]="proyectoForm.nombre" />
+              </label>
+              <label>
+                Estado
+                <select [(ngModel)]="proyectoForm.estado">
+                  <option value="borrador">borrador</option>
+                  <option value="activo">activo</option>
+                  <option value="cerrado">cerrado</option>
+                </select>
+              </label>
+              <label>
+                Fecha inicio
+                <input type="date" [(ngModel)]="proyectoForm.fecha_inicio" />
+              </label>
+              <label>
+                Fecha fin
+                <input type="date" [(ngModel)]="proyectoForm.fecha_fin" />
+              </label>
+              <label class="span-2">
+                Descripcion
+                <input [(ngModel)]="proyectoForm.descripcion" />
+              </label>
+            </div>
+            <app-document-upload
+              [tipo]="'proyecto'"
+              [clientes]="clientes"
+              [centros]="centros"
+              [proyectos]="proyectos"
+              [selectedEmpresa]="proyectoEmpresaUploadSeleccionada"
+              [selectedCentro]="proyectoUploadCentroSeleccionado"
+              [selectedProyecto]="proyectoUploadSeleccionado"
+              [documentos]="documentosProyecto"
+              [uploadStatus]="uploadStatus.proyecto"
+              (empresaChange)="proyectoEmpresaUploadSeleccionada = $event"
+              (centroChange)="proyectoUploadCentroSeleccionado = $event"
+              (proyectoChange)="proyectoUploadSeleccionado = $event"
+              (archivoSeleccionado)="onArchivoSeleccionado($event, 'proyecto')"
+              (descargar)="descargarDocumento($event)"
+              (eliminar)="eliminarDocumento($event, 'proyecto')"
+            ></app-document-upload>
+            <app-item-list *ngIf="proyectos.length">
+              <h3>Resultados</h3>
+              <div class="card" *ngFor="let p of proyectos">
+                <strong>{{ p.codigo }} · {{ p.nombre }}</strong>
+                <p>{{ p.descripcion }}</p>
+                <small>ID: {{ p._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'editar'">
+            <div class="tab-head">
+              <h2>Editar proyecto</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarProyectos()">Refrescar</button>
+                <button class="primary" (click)="buscarProyectoPorId()">Buscar</button>
+                <button class="primary" (click)="actualizarProyecto()" [disabled]="!proyectoEditId">Actualizar</button>
+              </div>
+            </div>
+            <div class="grid two edit-grid">
+              <label>
+                Selecciona proyecto
+                <select [(ngModel)]="proyectoLookupId" (ngModelChange)="onProyectoEditSelectionChange($event)">
+                  <option value="">Selecciona un proyecto</option>
+                  <option *ngFor="let proyecto of proyectos" [value]="proyecto._id">{{ proyectoOptionLabel(proyecto) }}</option>
+                </select>
+              </label>
+              <label>
+                Buscar proyecto por ID
+                <input [(ngModel)]="proyectoLookupId" placeholder="ID de proyecto" />
+              </label>
+              <label>
+                Cliente
+                <select [(ngModel)]="proyectoForm.cliente_id">
+                  <option value="">Selecciona un cliente</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">
+                    {{ clienteOptionLabel(cliente) }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                Centro de costos
+                <select [(ngModel)]="proyectoForm.centro_costo_id">
+                  <option value="">Selecciona un centro de costos</option>
+                  <option *ngFor="let centro of centros" [value]="centro._id">
+                    {{ centroOptionLabel(centro) }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                Codigo
+                <input [(ngModel)]="proyectoForm.codigo" />
+              </label>
+              <label>
+                Nombre
+                <input [(ngModel)]="proyectoForm.nombre" />
+              </label>
+              <label>
+                Estado
+                <select [(ngModel)]="proyectoForm.estado">
+                  <option value="borrador">borrador</option>
+                  <option value="activo">activo</option>
+                  <option value="cerrado">cerrado</option>
+                </select>
+              </label>
+              <label>
+                Fecha inicio
+                <input type="date" [(ngModel)]="proyectoForm.fecha_inicio" />
+              </label>
+              <label>
+                Fecha fin
+                <input type="date" [(ngModel)]="proyectoForm.fecha_fin" />
+              </label>
+              <label class="span-2">
+                Descripcion
+                <input [(ngModel)]="proyectoForm.descripcion" />
+              </label>
+            </div>
+            <div class="status" *ngIf="status.proyectos" [class.error]="status.proyectos.type === 'error'">
+              {{ status.proyectos.text }}
+            </div>
+            <app-item-list *ngIf="proyectoEncontrado">
+              <h3>Registro cargado</h3>
+              <div class="card">
+                <strong>{{ proyectoEncontrado?.codigo }} · {{ proyectoEncontrado?.nombre }}</strong>
+                <p>{{ proyectoEncontrado?.descripcion }}</p>
+                <small>ID: {{ proyectoEncontrado?._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'eliminar'">
+            <div class="tab-head">
+              <h2>Eliminar proyecto</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarProyectos()">Refrescar</button>
+                <button class="primary" (click)="eliminarProyectoSeleccionado()" [disabled]="!proyectoEliminarId">Eliminar</button>
+              </div>
+            </div>
+            <div class="grid two">
+              <label class="span-2">
+                Selecciona el proyecto a eliminar
+                <select [(ngModel)]="proyectoEliminarId">
+                  <option value="">Selecciona un proyecto</option>
+                  <option *ngFor="let proyecto of proyectos" [value]="proyecto._id">{{ proyectoOptionLabel(proyecto) }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="status" *ngIf="status.proyectos" [class.error]="status.proyectos.type === 'error'">
+              {{ status.proyectos.text }}
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'buscar'">
+            <div class="tab-head">
+              <h2>Buscar proyecto</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarProyectos()">Listar</button>
+                <button class="primary" (click)="buscarProyectoPorId()">Buscar</button>
+              </div>
+            </div>
+            <div class="grid two">
+              <label class="span-2">
+                Buscar proyecto por ID
+                <input [(ngModel)]="proyectoLookupId" placeholder="ID de proyecto" />
+              </label>
+            </div>
+            <app-item-list *ngIf="proyectos.length">
+              <h3>Resultados</h3>
+              <div class="card" *ngFor="let p of proyectos">
+                <strong>{{ p.codigo }} · {{ p.nombre }}</strong>
+                <p>{{ p.descripcion }}</p>
+                <small>ID: {{ p._id }}</small>
+              </div>
+            </app-item-list>
+            <app-item-list *ngIf="proyectoEncontrado">
+              <h3>Resultado</h3>
+              <div class="card">
+                <strong>{{ proyectoEncontrado?.codigo }} · {{ proyectoEncontrado?.nombre }}</strong>
+                <p>{{ proyectoEncontrado?.descripcion }}</p>
+                <small>ID: {{ proyectoEncontrado?._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+        </section>
+
+        <section class="tab" *ngIf="activeTab === 'usuarios'">
+          <ng-container *ngIf="workspaceAction === 'crear'">
+            <div class="tab-head">
+              <h2>Usuarios</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarUsuarios()">Listar</button>
+                <button class="primary" (click)="crearUsuario()">Crear</button>
+              </div>
+            </div>
+            <div class="status" *ngIf="status.usuarios" [class.error]="status.usuarios.type === 'error'">
+              {{ status.usuarios.text }}
+            </div>
+            <div class="grid two">
+              <label>
+                Cliente
+                <select [(ngModel)]="usuarioForm.cliente_id">
+                  <option value="">Selecciona un cliente</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">
+                    {{ clienteOptionLabel(cliente) }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                Nombre
+                <input [(ngModel)]="usuarioForm.nombre" />
+              </label>
+              <label>
+                Email
+                <input type="email" [(ngModel)]="usuarioForm.email" />
+              </label>
+              <label>
+                Password
+                <input type="password" [(ngModel)]="usuarioForm.password" />
+              </label>
+              <label>
+                Rol
+                <select [(ngModel)]="usuarioForm.rol" (ngModelChange)="onUsuarioRolChange($event)">
+                  <option value="usuario">usuario</option>
+                  <option value="admin_cliente">admin_cliente</option>
+                </select>
+              </label>
+              <label>
+                Permiso por defecto
+                <input [value]="usuarioForm.permiso_acceso" readonly />
+              </label>
+              <label>
+                Centro de costos inicial
+                <select [(ngModel)]="usuarioPermisoInicial.centro_costo_id">
+                  <option value="">Sin permiso inicial</option>
+                  <option *ngFor="let centro of centros" [value]="centro._id">
+                    {{ centroOptionLabel(centro) }}
+                  </option>
+                </select>
+              </label>
+              <label>
+                Tipo de permiso inicial
+                <select [(ngModel)]="usuarioPermisoInicial.tipo">
                   <option value="ver">ver</option>
                   <option value="editar">editar</option>
                 </select>
               </label>
             </div>
-            <button class="primary" (click)="asignarPermiso()">Asignar permiso</button>
-            <div class="status" *ngIf="status.permisos" [class.error]="status.permisos.type === 'error'">
-              {{ status.permisos.text }}
-            </div>
-          </div>
-          <div class="list" *ngIf="usuarios.length">
-            <h3>Resultados</h3>
-            <div class="card" *ngFor="let u of usuarios">
-              <strong>{{ u.nombre }} · {{ u.rol }}</strong>
-              <p>{{ u.email }}</p>
-              <small>ID: {{ u._id }}</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="summary">
-          <div class="summary-head">
-          <h2>Resumen general</h2>
-          <button class="ghost" (click)="loadAll()">Actualizar todo</button>
-        </div>
-        <div class="summary-grid">
-          <article class="summary-card">
-            <div class="summary-title">Clientes ({{ clientes.length }})</div>
-            <div class="summary-list" *ngIf="clientes.length; else emptyClientes">
-              <div class="summary-item" *ngFor="let c of clientes">
-                <strong>{{ c.razon_social }}</strong>
-                <span>{{ c.rut }} · {{ c.email_contacto }}</span>
-                <small>{{ c._id }}</small>
+            <div class="split">
+              <div>
+                <h3>Permiso inicial</h3>
+                <p class="muted">Se guardará junto con el alta del usuario.</p>
               </div>
             </div>
-            <ng-template #emptyClientes>
-              <p class="muted">Sin clientes cargados.</p>
-            </ng-template>
-          </article>
+          </ng-container>
 
-          <article class="summary-card">
-            <div class="summary-title">Centros de costos ({{ centros.length }})</div>
-            <div class="summary-list" *ngIf="centros.length; else emptyCentros">
-              <div class="summary-item" *ngFor="let c of centros">
-                <strong>{{ c.codigo }} · {{ c.nombre }}</strong>
-                <span>{{ c.descripcion }}</span>
-                <small>{{ c._id }}</small>
+          <ng-container *ngIf="workspaceAction === 'editar'">
+            <div class="tab-head">
+              <h2>Editar usuarios</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarUsuarios()">Refrescar</button>
+                <button class="primary" (click)="buscarUsuario()">Buscar</button>
+                <button class="primary" (click)="actualizarUsuario()" [disabled]="!usuarioEditId">Actualizar</button>
               </div>
             </div>
-            <ng-template #emptyCentros>
-              <p class="muted">Sin centros cargados.</p>
-            </ng-template>
-          </article>
+            <div class="grid two edit-grid">
+              <label>
+                Selecciona usuario
+                <select [(ngModel)]="usuarioLookupId" (ngModelChange)="onUsuarioEditSelectionChange($event)">
+                  <option value="">Selecciona un usuario</option>
+                  <option *ngFor="let usuario of usuarios" [value]="usuario._id">{{ usuarioOptionLabel(usuario) }}</option>
+                </select>
+              </label>
+              <label>
+                Buscar usuario por ID
+                <input [(ngModel)]="usuarioLookupId" placeholder="ID de usuario" />
+              </label>
+              <label>
+                Cliente
+                <select [(ngModel)]="usuarioForm.cliente_id" disabled>
+                  <option value="">El cliente se mantiene</option>
+                  <option *ngFor="let cliente of clientes" [value]="cliente._id">{{ clienteOptionLabel(cliente) }}</option>
+                </select>
+              </label>
+              <label>
+                Nombre
+                <input [(ngModel)]="usuarioForm.nombre" />
+              </label>
+              <label>
+                Email
+                <input type="email" [(ngModel)]="usuarioForm.email" />
+              </label>
+              <label>
+                Rol
+                <select [(ngModel)]="usuarioForm.rol" (ngModelChange)="onUsuarioRolChange($event)">
+                  <option value="usuario">usuario</option>
+                  <option value="admin_cliente">admin_cliente</option>
+                </select>
+              </label>
+              <label>
+                Permiso por defecto
+                <input [value]="usuarioForm.permiso_acceso" readonly />
+              </label>
+            </div>
+            <div class="status" *ngIf="status.usuarios" [class.error]="status.usuarios.type === 'error'">
+              {{ status.usuarios.text }}
+            </div>
+            <div class="workspace-edit-actions">
+              <button class="ghost" [class.active]="usuarioWorkspaceSubAction === 'general'" (click)="usuarioWorkspaceSubAction = 'general'">Editar usuario</button>
+              <button class="ghost" [class.active]="usuarioWorkspaceSubAction === 'asignar-permiso'" (click)="usuarioWorkspaceSubAction = 'asignar-permiso'">Asignar permiso</button>
+            </div>
 
-          <article class="summary-card">
-            <div class="summary-title">Proyectos ({{ proyectos.length }})</div>
-            <div class="summary-list" *ngIf="proyectos.length; else emptyProyectos">
-              <div class="summary-item" *ngFor="let p of proyectos">
-                <strong>{{ p.codigo }} · {{ p.nombre }}</strong>
-                <span>{{ p.estado }} · {{ p.descripcion }}</span>
-                <small>{{ p._id }}</small>
+            <ng-container *ngIf="usuarioWorkspaceSubAction === 'general'">
+              <app-item-list *ngIf="usuarioEncontrado">
+                <h3>Registro cargado</h3>
+                <div class="card">
+                  <strong>{{ usuarioEncontrado?.nombre }} · {{ usuarioEncontrado?.rol }}</strong>
+                  <p>{{ usuarioEncontrado?.email }}</p>
+                  <small>ID: {{ usuarioEncontrado?._id }}</small>
+                </div>
+              </app-item-list>
+            </ng-container>
+
+            <ng-container *ngIf="usuarioWorkspaceSubAction === 'asignar-permiso'">
+              <div class="split">
+                <div>
+                  <h3>Asignar permiso</h3>
+                  <div class="grid two">
+                    <label>
+                      Usuario
+                      <select [(ngModel)]="permisoForm.usuario_id" (change)="onPermisoFormChange()">
+                        <option value="">Selecciona un usuario</option>
+                        <option *ngFor="let usuario of usuarios" [value]="usuario._id">
+                          {{ usuarioOptionLabel(usuario) }}
+                        </option>
+                      </select>
+                    </label>
+                    <label>
+                      Centro de costos
+                      <select [(ngModel)]="permisoForm.centro_costo_id" (change)="onPermisoFormChange()">
+                        <option value="">Selecciona un centro de costos</option>
+                        <option *ngFor="let centro of centros" [value]="centro._id">
+                          {{ centroOptionLabel(centro) }}
+                        </option>
+                      </select>
+                    </label>
+                    <label>
+                      Tipo
+                      <select [(ngModel)]="permisoForm.tipo">
+                        <option value="ver">ver</option>
+                        <option value="editar">editar</option>
+                      </select>
+                    </label>
+                  </div>
+                  <button class="primary" (click)="asignarPermiso()">Asignar permiso</button>
+                  <div class="status" *ngIf="status.permisos" [class.error]="status.permisos.type === 'error'">
+                    {{ status.permisos.text }}
+                  </div>
+
+                  <div class="documents-list" *ngIf="permisosSeleccionados.length">
+                    <h4>Permisos actuales</h4>
+                    <div class="doc-item" *ngFor="let permiso of permisosSeleccionados">
+                      <span>
+                        {{ permiso.usuario_id?.nombre || permiso.usuario_id?.email || permiso.usuario_id }}
+                        · {{ permiso.centro_costo_id?.nombre || permiso.centro_costo_id?.codigo || permiso.centro_costo_id }}
+                        · {{ permiso.tipo }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="list" *ngIf="usuarios.length">
+                  <h3>Resultados</h3>
+                  <div class="card" *ngFor="let u of usuarios">
+                    <strong>{{ u.nombre }} · {{ u.rol }}</strong>
+                    <p>{{ u.email }}</p>
+                    <p>Permiso por defecto: {{ u.permiso_acceso || 'ver' }}</p>
+                    <small>ID: {{ u._id }}</small>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </ng-container>
+
+          <ng-container *ngIf="workspaceAction === 'eliminar'">
+            <div class="tab-head">
+              <h2>Eliminar usuario</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarUsuarios()">Refrescar</button>
+                <button class="primary" (click)="eliminarUsuarioSeleccionado()" [disabled]="!usuarioEliminarId">Eliminar</button>
               </div>
             </div>
-            <ng-template #emptyProyectos>
-              <p class="muted">Sin proyectos cargados.</p>
-            </ng-template>
-          </article>
+            <div class="grid two">
+              <label class="span-2">
+                Selecciona el usuario a eliminar
+                <select [(ngModel)]="usuarioEliminarId">
+                  <option value="">Selecciona un usuario</option>
+                  <option *ngFor="let usuario of usuarios" [value]="usuario._id">{{ usuarioOptionLabel(usuario) }}</option>
+                </select>
+              </label>
+            </div>
+            <div class="status" *ngIf="status.usuarios" [class.error]="status.usuarios.type === 'error'">
+              {{ status.usuarios.text }}
+            </div>
+          </ng-container>
 
-          <article class="summary-card">
-            <div class="summary-title">Usuarios ({{ usuarios.length }})</div>
-            <div class="summary-list" *ngIf="usuarios.length; else emptyUsuarios">
-              <div class="summary-item" *ngFor="let u of usuarios">
+          <ng-container *ngIf="workspaceAction === 'buscar'">
+            <div class="tab-head">
+              <h2>Buscar usuario</h2>
+              <div class="actions">
+                <button class="ghost" (click)="cargarUsuarios()">Listar</button>
+                <button class="primary" (click)="buscarUsuario()">Buscar</button>
+              </div>
+            </div>
+            <div class="grid two">
+              <label class="span-2">
+                Buscar usuario por ID
+                <input [(ngModel)]="usuarioLookupId" placeholder="ID de usuario" />
+              </label>
+            </div>
+            <app-item-list *ngIf="usuarios.length">
+              <h3>Resultados</h3>
+              <div class="card" *ngFor="let u of usuarios">
                 <strong>{{ u.nombre }} · {{ u.rol }}</strong>
-                <span>{{ u.email }}</span>
-                <small>{{ u._id }}</small>
+                <p>{{ u.email }}</p>
+                <small>ID: {{ u._id }}</small>
               </div>
+            </app-item-list>
+            <app-item-list *ngIf="usuarioEncontrado">
+              <h3>Resultado</h3>
+              <div class="card">
+                <strong>{{ usuarioEncontrado?.nombre }} · {{ usuarioEncontrado?.rol }}</strong>
+                <p>{{ usuarioEncontrado?.email }}</p>
+                <small>ID: {{ usuarioEncontrado?._id }}</small>
+              </div>
+            </app-item-list>
+          </ng-container>
+        </section>
+      </ng-container>
+
+      <ng-template #resumenWorkspace>
+        <section class="summary workspace-summary">
+          <div class="summary-head">
+            <div>
+              <h2>Resumen general</h2>
+              <p class="workspace-note">Se carga desde el sidebar cuando seleccionas Resumen general.</p>
             </div>
-            <ng-template #emptyUsuarios>
-              <p class="muted">Sin usuarios cargados.</p>
-            </ng-template>
-          </article>
-        </div>
-      </section>
+            <button class="ghost" (click)="loadAll()">Actualizar todo</button>
+          </div>
+          <div class="summary-grid">
+            <app-summary-card [title]="'Clientes (' + clientes.length + ')'">
+              <div class="summary-list" *ngIf="clientes.length; else emptyClientes">
+                <div class="summary-item" *ngFor="let c of clientes">
+                  <strong>{{ c.razon_social }}</strong>
+                  <span>{{ c.rut }} · {{ c.email_contacto }}</span>
+                  <small>{{ c._id }}</small>
+                </div>
+              </div>
+              <ng-template #emptyClientes>
+                <p class="muted">Sin clientes cargados.</p>
+              </ng-template>
+            </app-summary-card>
+
+            <app-summary-card [title]="'Centros de costos (' + centros.length + ')'">
+              <div class="summary-list" *ngIf="centros.length; else emptyCentros">
+                <div class="summary-item" *ngFor="let c of centros">
+                  <strong>{{ c.codigo }} · {{ c.nombre }}</strong>
+                  <span>{{ c.descripcion }}</span>
+                  <small>{{ c.ubicacion_ciudad }} {{ c.ubicacion_region }} {{ c.ubicacion_pais }}</small>
+                </div>
+              </div>
+              <ng-template #emptyCentros>
+                <p class="muted">Sin centros cargados.</p>
+              </ng-template>
+            </app-summary-card>
+
+            <app-summary-card [title]="'Proyectos (' + proyectos.length + ')'">
+              <div class="summary-list" *ngIf="proyectos.length; else emptyProyectos">
+                <div class="summary-item" *ngFor="let p of proyectos">
+                  <strong>{{ p.codigo }} · {{ p.nombre }}</strong>
+                  <span>{{ p.estado }} · {{ p.descripcion }}</span>
+                  <small>{{ p._id }}</small>
+                </div>
+              </div>
+              <ng-template #emptyProyectos>
+                <p class="muted">Sin proyectos cargados.</p>
+              </ng-template>
+            </app-summary-card>
+
+            <app-summary-card [title]="'Usuarios (' + usuarios.length + ')'">
+              <div class="summary-list" *ngIf="usuarios.length; else emptyUsuarios">
+                <div class="summary-item" *ngFor="let u of usuarios">
+                  <strong>{{ u.nombre }} · {{ u.rol }}</strong>
+                  <span>{{ u.email }}</span>
+                  <small>{{ u._id }}</small>
+                </div>
+              </div>
+              <ng-template #emptyUsuarios>
+                <p class="muted">Sin usuarios cargados.</p>
+              </ng-template>
+            </app-summary-card>
+          </div>
+        </section>
+      </ng-template>
     </section>
   </section>
 </div>

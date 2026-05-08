@@ -60,9 +60,70 @@
 
 .layout {
 	display: grid;
-	grid-template-columns: 320px 1fr;
+	grid-template-columns: 240px 1fr;
 	gap: 2rem;
 	padding: 1rem 2.5rem 3rem;
+}
+
+.sidebar-nav {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.sidebar-nav button {
+	text-align: left;
+	width: 100%;
+	padding: 0.6rem 0.9rem;
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.75);
+	font-weight: 700;
+}
+
+.sidebar-nav button.active {
+	background: var(--ink-900);
+	color: #fff7e9;
+}
+
+.sidebar-section,
+.sidebar-summary {
+	display: grid;
+	gap: 0.8rem;
+}
+
+.sidebar-summary {
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px dashed rgba(34, 33, 33, 0.15);
+}
+
+.summary-quick-list {
+	display: grid;
+	gap: 0.35rem;
+	font-size: 0.86rem;
+	color: var(--ink-700);
+}
+
+.workspace-edit-actions {
+	display: flex;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.workspace-edit-actions .active,
+.sidebar-summary .active {
+	background: var(--ink-900);
+	color: #fff7e9;
+}
+
+.workspace-note {
+	margin: 0.25rem 0 0;
+	color: var(--ink-500);
+	font-size: 0.9rem;
+}
+
+.workspace-edit-actions {
+	margin-bottom: -0.25rem;
 }
 
 .panel {
@@ -73,41 +134,14 @@
 	backdrop-filter: blur(14px);
 }
 
-.login-panel {
-	display: flex;
-	flex-direction: column;
-	gap: 0.9rem;
-}
-
 .workspace {
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
 }
 
-.tabs {
-	display: flex;
-	gap: 0.5rem;
-	flex-wrap: wrap;
-}
-
-.tabs button {
-	padding: 0.6rem 1rem;
-	border-radius: 999px;
-	border: 1px solid transparent;
-	background: rgba(255, 255, 255, 0.7);
-	font-weight: 600;
-	cursor: pointer;
-	transition: all 0.2s ease;
-}
-
-.tabs button.active {
-	border-color: var(--ink-900);
-	background: var(--ink-900);
-	color: #fff7e9;
-}
-
-.summary {
+.summary,
+.workspace-summary {
 	margin-top: 1rem;
 	padding-top: 1rem;
 	border-top: 1px dashed rgba(34, 33, 33, 0.15);
@@ -126,19 +160,6 @@
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1rem;
-}
-
-.summary-card {
-	padding: 1rem;
-	border-radius: 16px;
-	background: #fff;
-	border: 1px solid rgba(34, 33, 33, 0.1);
-	display: grid;
-	gap: 0.7rem;
-}
-
-.summary-title {
-	font-weight: 700;
 }
 
 .summary-list {
@@ -204,6 +225,19 @@ select {
 	border: 1px solid rgba(34, 33, 33, 0.15);
 	background: #fffdfa;
 	font-family: inherit;
+}
+
+.edit-grid input,
+.edit-grid select {
+	background: rgba(255, 255, 255, 0.45);
+	border-color: rgba(34, 33, 33, 0.22);
+}
+
+.edit-grid input:focus,
+.edit-grid select:focus {
+	outline: none;
+	background: rgba(255, 255, 255, 0.7);
+	box-shadow: 0 0 0 3px rgba(255, 154, 60, 0.18);
 }
 
 button {
@@ -301,3 +335,4 @@ button.ghost {
 		transform: translateY(0);
 	}
 }
+

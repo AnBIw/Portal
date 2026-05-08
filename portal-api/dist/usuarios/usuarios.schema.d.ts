@@ -6,6 +6,7 @@ export declare class Usuario {
     email: string;
     password_hash: string;
     rol: string;
+    permiso_acceso: string;
     activo: boolean;
     ultimo_acceso?: Date;
 }

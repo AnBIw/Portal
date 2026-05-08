@@ -1,12 +1,14 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
+import { MulterModule } from '@nestjs/platform-express';
 // AuthModule removed for DB-only testing
 import { ClientesModule } from './clientes/clientes.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { CentrosCostosModule } from './centros-costos/centros-costos.module';
 import { ProyectosModule } from './proyectos/proyectos.module';
 import { PermisosModule } from './permisos/permisos.module';
+import { DocumentosModule } from './documentos/documentos.module';
 
 @Module({
   imports: [
@@ -14,6 +16,11 @@ import { PermisosModule } from './permisos/permisos.module';
     ConfigModule.forRoot({ 
       isGlobal: true,
       envFilePath: '.env'
+    }),
+
+    // Multer para manejo de archivos
+    MulterModule.register({
+      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
     }),
 
     // Conexión a MongoDB
@@ -25,6 +32,7 @@ import { PermisosModule } from './permisos/permisos.module';
     CentrosCostosModule,
     ProyectosModule,
     PermisosModule,
+    DocumentosModule,
   ],
 })
 export class AppModule {}

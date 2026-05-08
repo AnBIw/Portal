@@ -36,6 +36,10 @@ __decorate([
     __metadata("design:type", String)
 ], Usuario.prototype, "rol", void 0);
 __decorate([
+    (0, mongoose_1.Prop)({ enum: ['ver', 'editar'], default: 'ver' }),
+    __metadata("design:type", String)
+], Usuario.prototype, "permiso_acceso", void 0);
+__decorate([
     (0, mongoose_1.Prop)({ default: true }),
     __metadata("design:type", Boolean)
 ], Usuario.prototype, "activo", void 0);

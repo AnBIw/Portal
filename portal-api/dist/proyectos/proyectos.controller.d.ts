@@ -37,7 +37,7 @@ export declare class ProyectosController {
         url: string;
         tipo_mime: string;
         tamano_bytes?: number;
-        subido_por: import("mongoose").Types.ObjectId;
+        subido_por?: import("mongoose").Types.ObjectId;
         subido_en: Date;
     }>>;
     eliminarDocumento(id: string, docId: string): Promise<{

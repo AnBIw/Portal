@@ -1,8 +1,14 @@
 import {
   IsString, IsEmail, IsOptional, IsBoolean,
-  IsEnum, IsMongoId, MinLength,
+  IsEnum, IsMongoId, MinLength, IsArray, ValidateNested,
 } from 'class-validator';
 import { PartialType, OmitType } from '@nestjs/mapped-types';
+import { Type } from 'class-transformer';
+
+export class PermisoUsuarioDto {
+  @IsMongoId() centro_costo_id: string;
+  @IsEnum(['ver', 'editar']) tipo: string;
+}
 
 export class CreateUsuarioDto {
   @IsMongoId() cliente_id: string;
@@ -10,6 +16,8 @@ export class CreateUsuarioDto {
   @IsEmail() email: string;
   @IsString() @MinLength(8) password: string;
   @IsEnum(['admin_cliente', 'usuario']) @IsOptional() rol?: string;
+  @IsEnum(['ver', 'editar']) @IsOptional() permiso_acceso?: 'ver' | 'editar';
+  @IsArray() @ValidateNested({ each: true }) @Type(() => PermisoUsuarioDto) @IsOptional() permisos?: PermisoUsuarioDto[];
 }
 
 export class UpdateUsuarioDto extends PartialType(

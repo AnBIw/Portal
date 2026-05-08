@@ -1,5 +1,5 @@
 import { UsuariosService } from './usuarios.service';
-import { CreateUsuarioDto, UpdateUsuarioDto, CambiarPasswordDto } from './usuarios.dto';
+import { CreateUsuarioDto, UpdateUsuarioDto } from './usuarios.dto';
 export declare class UsuariosController {
     private readonly usuariosService;
     constructor(usuariosService: UsuariosService);
@@ -8,6 +8,7 @@ export declare class UsuariosController {
         nombre: string;
         email: string;
         rol: string;
+        permiso_acceso: string;
         activo: boolean;
         ultimo_acceso?: Date;
         _id: import("mongoose").Types.ObjectId;
@@ -42,9 +43,6 @@ export declare class UsuariosController {
         _id: import("mongoose").Types.ObjectId;
     }> & {
         __v: number;
-    }>;
-    cambiarPassword(id: string, dto: CambiarPasswordDto): Promise<{
-        message: string;
     }>;
     remove(id: string): Promise<{
         message: string;

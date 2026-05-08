@@ -13,6 +13,10 @@ export declare class CentroCosto {
     codigo: string;
     nombre: string;
     descripcion?: string;
+    ubicacion_direccion?: string;
+    ubicacion_ciudad?: string;
+    ubicacion_region?: string;
+    ubicacion_pais?: string;
     activo: boolean;
     documentos: Documento[];
 }

@@ -12,6 +12,7 @@ const mongoose_1 = require("@nestjs/mongoose");
 const usuarios_schema_1 = require("./usuarios.schema");
 const usuarios_controller_1 = require("./usuarios.controller");
 const usuarios_service_1 = require("./usuarios.service");
+const permisos_module_1 = require("../permisos/permisos.module");
 let UsuariosModule = class UsuariosModule {
 };
 exports.UsuariosModule = UsuariosModule;
@@ -19,6 +20,7 @@ exports.UsuariosModule = UsuariosModule = __decorate([
     (0, common_1.Module)({
         imports: [
             mongoose_1.MongooseModule.forFeature([{ name: 'Usuario', schema: usuarios_schema_1.UsuarioSchema }]),
+            permisos_module_1.PermisosModule,
         ],
         controllers: [usuarios_controller_1.UsuariosController],
         providers: [usuarios_service_1.UsuariosService],

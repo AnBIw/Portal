@@ -33,9 +33,6 @@ let UsuariosController = class UsuariosController {
     update(id, dto) {
         return this.usuariosService.update(id, dto);
     }
-    cambiarPassword(id, dto) {
-        return this.usuariosService.cambiarPassword(id, dto);
-    }
     remove(id) {
         return this.usuariosService.remove(id);
     }
@@ -73,14 +70,6 @@ __decorate([
     __metadata("design:paramtypes", [String, usuarios_dto_1.UpdateUsuarioDto]),
     __metadata("design:returntype", void 0)
 ], UsuariosController.prototype, "update", null);
-__decorate([
-    (0, common_1.Patch)(':id/password'),
-    __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, usuarios_dto_1.CambiarPasswordDto]),
-    __metadata("design:returntype", void 0)
-], UsuariosController.prototype, "cambiarPassword", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     (0, guards_1.Roles)('admin_cliente'),

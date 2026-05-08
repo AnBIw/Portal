@@ -9,6 +9,10 @@ export class CreateCentroCostoDto {
   @IsString() @MinLength(2) codigo: string;
   @IsString() @MinLength(3) nombre: string;
   @IsString() @IsOptional() descripcion?: string;
+  @IsString() @IsOptional() ubicacion_direccion?: string;
+  @IsString() @IsOptional() ubicacion_ciudad?: string;
+  @IsString() @IsOptional() ubicacion_region?: string;
+  @IsString() @IsOptional() ubicacion_pais?: string;
 }
 
 export class UpdateCentroCostoDto extends PartialType(CreateCentroCostoDto) {

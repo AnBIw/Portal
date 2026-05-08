@@ -1,14 +1,17 @@
 import { Model, Types } from 'mongoose';
 import { UsuarioDocument } from './usuarios.schema';
-import { CreateUsuarioDto, UpdateUsuarioDto, CambiarPasswordDto } from './usuarios.dto';
+import { CreateUsuarioDto, UpdateUsuarioDto } from './usuarios.dto';
+import { PermisosService } from '../permisos/permisos.service';
 export declare class UsuariosService {
     private usuarioModel;
-    constructor(usuarioModel: Model<UsuarioDocument>);
+    private permisosService;
+    constructor(usuarioModel: Model<UsuarioDocument>, permisosService: PermisosService);
     create(dto: CreateUsuarioDto): Promise<{
         cliente_id: Types.ObjectId;
         nombre: string;
         email: string;
         rol: string;
+        permiso_acceso: string;
         activo: boolean;
         ultimo_acceso?: Date;
         _id: Types.ObjectId;
@@ -53,9 +56,6 @@ export declare class UsuariosService {
         _id: Types.ObjectId;
     }> & {
         __v: number;
-    }>;
-    cambiarPassword(id: string, dto: CambiarPasswordDto): Promise<{
-        message: string;
     }>;
     remove(id: string): Promise<{
         message: string;
