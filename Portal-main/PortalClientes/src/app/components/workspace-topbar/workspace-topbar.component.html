@@ -1,0 +1,43 @@
+<header class="workspace-topbar">
+  <div class="workspace-topbar-head">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h2>{{ title }}</h2>
+      <p class="workspace-note">Acción activa: {{ actionLabel }}</p>
+    </div>
+
+    <div class="workspace-actions">
+      <button
+        *ngFor="let item of actions"
+        class="ghost"
+        [class.active]="action === item.id"
+        (click)="actionChange.emit(item.id)"
+      >
+        {{ item.label }}
+      </button>
+
+      <button class="ghost" [class.active]="documentUploadOpen" (click)="documentToggle.emit()">
+        + Documento
+      </button>
+    </div>
+  </div>
+
+  <app-document-upload
+    *ngIf="documentUploadOpen"
+    [tipo]="tipo"
+    [clientes]="clientes"
+    [centros]="centros"
+    [proyectos]="proyectos"
+    [selectedEmpresa]="selectedEmpresa"
+    [selectedCentro]="selectedCentro"
+    [selectedProyecto]="selectedProyecto"
+    [documentos]="documentos"
+    [uploadStatus]="uploadStatus"
+    (empresaChange)="empresaChange.emit($event)"
+    (centroChange)="centroChange.emit($event)"
+    (proyectoChange)="proyectoChange.emit($event)"
+    (archivoSeleccionado)="archivoSeleccionado.emit($event)"
+    (descargar)="descargar.emit($event)"
+    (eliminar)="eliminar.emit($event)"
+  ></app-document-upload>
+</header>

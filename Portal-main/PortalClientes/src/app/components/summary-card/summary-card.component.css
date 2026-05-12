@@ -1,0 +1,12 @@
+.summary-card {
+  padding: 1rem;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(34, 33, 33, 0.1);
+  display: grid;
+  gap: 0.7rem;
+}
+
+.summary-title {
+  font-weight: 700;
+}
